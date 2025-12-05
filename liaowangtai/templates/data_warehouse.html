@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能瞭望系统 - 数据仓库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .main-content {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .filter-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .filter-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-form select {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .filter-form button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .filter-form button:hover {
+            opacity: 0.9;
+        }
+        
+        .results-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .results-header h3 {
+            font-size: 20px;
+        }
+        
+        .btn-pdf {
+            padding: 8px 16px;
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .btn-pdf:hover {
+            opacity: 0.9;
+        }
+        
+        .result-list {
+            list-style: none;
+        }
+        
+        .result-item {
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s;
+        }
+        
+        .result-item:hover {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .result-check {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .result-title a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        .result-title a:hover {
+            text-decoration: underline;
+        }
+        
+        .result-summary {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .result-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .result-url {
+            word-break: break-all;
+        }
+        
+        .result-cover {
+            max-width: 100px;
+            max-height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .filter-form {
+                flex-direction: column;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .result-meta {
+                flex-direction: column;
+                gap: 5px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>智能瞭望系统</h1>
+        <div class="nav-menu">
+            <a href="/dashboard">后台主页</a>
+            <a href="/data_warehouse">数据仓库</a>
+            <a href="/logout">退出登录</a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="filter-section">
+            <form class="filter-form" action="/filter_by_keyword" method="post">
+                <select name="keyword" id="keyword-filter">
+                    <option value="">所有关键词</option>
+                    {% for keyword in keywords %}
+                    <option value="{{ keyword['keyword'] }}">{{ keyword['keyword'] }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">筛选</button>
+            </form>
+        </div>
+        
+        <div class="results-section">
+            <div class="results-header">
+                <h3>搜索结果列表</h3>
+                <button class="btn-pdf" id="generate-pdf-btn">生成PDF报告</button>
+            </div>
+            
+            {% if results %}
+            <form id="results-form">
+                <div class="result-list">
+                    {% for result in results %}
+                    <div class="result-item">
+                        <div class="result-header">
+                            <input type="checkbox" name="result_ids" value="{{ result['id'] }}" class="result-check">
+                            <button onclick="toggleFavorite({{ result['id'] }})" class="btn-favorite" id="favorite-btn-{{ result['id'] }}" style="padding: 5px 10px; background-color: #3498db; color: white; border: none; border-radius: 3px; cursor: pointer;">收藏</button>
+                            <span>{{ result['created_at'] }}</span>
+                        </div>
+                        <div class="result-title">
+                            <a href="{{ result['url'] }}" target="_blank">{{ result['title'] }}</a>
+                        </div>
+                        {% if result['summary'] %}
+                        <div class="result-summary">{{ result['summary'] }}</div>
+                        {% endif %}
+                        <div class="result-meta">
+                            <div class="result-url">{{ result['url'] }}</div>
+                            {% if result['cover_url'] %}
+                            <img src="{{ result['cover_url'] }}" alt="封面" class="result-cover">
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </form>
+            {% else %}
+            <div class="empty-state">暂无数据</div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('generate-pdf-btn').addEventListener('click', async () => {
+            const checkboxes = document.querySelectorAll('input[name="result_ids"]:checked');
+            const resultIds = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (resultIds.length === 0) {
+                alert('请选择要生成PDF的结果');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/generate_pdf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        'result_ids': resultIds
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // 创建下载链接
+                const downloadLink = document.createElement('a');
+                downloadLink.href = data.pdf_path;
+                downloadLink.download = data.pdf_path.split('/').pop();
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                
+                alert('PDF生成成功！');
+            } catch (error) {
+                alert('PDF生成失败，请稍后重试');
+            }
+        });
+        
+        // 收藏功能
+        async function toggleFavorite(resultId) {
+            const button = document.getElementById(`favorite-btn-${resultId}`);
+            const currentText = button.textContent;
+            
+            try {
+                if (currentText === '收藏') {
+                    const response = await fetch(`/add_favorite/${resultId}`, {
+                        method: 'POST'
+                    });
+                    const data = await response.json();
+                    alert(data.message);
+                    button.textContent = '已收藏';
+                    button.style.backgroundColor = '#e74c3c';
+                } else {
+                    const response = await fetch(`/remove_favorite/${resultId}`, {
+                        method: 'POST'
+                    });
+                    const data = await response.json();
+                    alert(data.message);
+                    button.textContent = '收藏';
+                    button.style.backgroundColor = '#3498db';
+                }
+            } catch (error) {
+                alert('操作失败，请稍后重试');
+            }
+        }
+    </script>
+</body>
+</html>
